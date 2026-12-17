@@ -191,6 +191,18 @@ class TestLoteCompleto(unittest.TestCase):
         self.assertFalse(any(t.startswith("🚨") for t, _ in av.enviados))
         self.assertEqual(bot.estado["evaluados"]["BBBUSDT"]["motivo"], "bolsa de EE.UU. abierta")
 
+    def test_sin_trades_ultimos_5s_usa_ultimo_precio(self):
+        # caso FTNT 17-dic: primer trade con prima alta, luego calma y ningún trade
+        # en los 5 s previos al minuto 1 -> se usa el último precio, no el primero
+        t0 = ms("2026-12-21 09:30:00")
+        bot, reloj, av, reg = self.preparar(t0, [])
+        b1 = t0 + 5 * MIN + 1000
+        bot.api.trades["BBBUSDT"] = [{"t": b1, "p": 101.5, "q": 1.0}] + serie(b1 + 1000, [100.1] * 40)
+        self.correr_hasta(bot, reloj, t0 + 5 * MIN + 3 * MIN)
+        ev = bot.estado["evaluados"]["BBBUSDT"]
+        self.assertFalse(any(t.startswith("🚨") for t, _ in av.enviados))
+        self.assertAlmostEqual(ev["prima"], 0.1, places=2)
+
     def test_bot_tarde_no_opera(self):
         t0 = ms("2026-12-21 09:30:00")
         precios = [102.0] * 55 + [101.2] * 4000

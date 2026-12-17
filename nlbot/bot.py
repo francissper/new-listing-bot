@@ -157,7 +157,12 @@ class Bot:
             self._observar(c, lid, ft, None, None, None, t1, "no evaluado", "el bot llegó tarde al minuto 1")
             return True
         trades = self.api.agg_trades(s, start_ms=t1 - 5_000, end_ms=t1)
-        precio = E.vwap(trades) or ft["p"]
+        precio = E.vwap(trades)
+        if not precio:
+            # sin trades en los últimos 5 s: último precio antes del minuto 1
+            # (nunca el primer trade, que trae la prima inflada de la apertura)
+            previos = self.api.agg_trades(s, start_ms=max(ft["t"], t1 - 60_000), end_ms=t1)
+            precio = previos[-1]["p"] if previos else ft["p"]
         _, index = self.api.premium_index(s)
         prima = E.prima_pct(precio, index)
         operar, motivo = E.decidir(prima, t1, self.cfg)
@@ -196,7 +201,8 @@ class Bot:
         log.info("Operación en papel abierta: %s entrada %s", s, entrada)
 
     def _observar(self, c, lid, ft, precio, index, prima, t1, decision, motivo):
-        self.estado["evaluados"][c["symbol"]] = {"decision": decision, "motivo": motivo}
+        self.estado["evaluados"][c["symbol"]] = {"decision": decision, "motivo": motivo,
+                                                 "prima": round(prima, 3) if prima is not None else None}
         prima_ft = E.prima_pct(ft["p"], index) if ft and index else None
         self.registro.observacion({
             "lote": lid,
