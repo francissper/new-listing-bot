@@ -1,0 +1,32 @@
+{
+  "modo": "papel",
+  "cuenta_inicial_usd": 2000,
+
+  "prima_minima_pct": 0.8,
+  "prima_anormal_pct": 5.0,
+  "filtro_bolsa_eeuu": true,
+  "stop_pct": 3.0,
+  "minutos_salida": 60,
+  "comision_lado_pct": 0.05,
+
+  "apalancamiento": 5,
+  "etapa": 1,
+  "etapas": {
+    "1": {"margen_pct": 20},
+    "2": {"margen_pct": 40},
+    "3": {"margen_pct": 65}
+  },
+
+  "simbolos_excluidos": [],
+  "separacion_lote_min": 180,
+  "aviso_previo_min": 15,
+  "refresco_min": 5,
+  "espera_inactivo_s": 30,
+
+  "avisos": {
+    "mac": true,
+    "ntfy_tema": "",
+    "ntfy_servidor": "https://ntfy.sh"
+  },
+  "subir_registro_git": false
+}
