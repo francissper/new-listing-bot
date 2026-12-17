@@ -27,7 +27,11 @@ Con cada aviso de señal puedes además **operar a mano** en Binance si quieres.
 | Señal | Minuto 1 de cada símbolo (ej. 04:31) |
 | Cierre | 60 min después de la entrada (ej. 05:31) |
 
-**La Mac debe estar encendida, despierta y con internet** en esas horas. Lo más simple: enchufada, con la tapa abierta y sin dormirse estando conectada.
+**La Mac no necesita estar encendida todo el día.** Se despierta sola de lunes a viernes a las **03:50**, el bot revisa si hay lote ese día y:
+- si hay lote, la mantiene despierta desde 45 minutos antes hasta que cierra la última operación (~05:55);
+- si no hay lote, la deja volver a dormirse.
+
+Requisitos: enchufada, con la tapa abierta y con tu sesión iniciada (el bot corre dentro de tu sesión). Los lotes de Asia que abren de noche solo se registran si la Mac está despierta a esa hora.
 
 ## Instalación (una vez)
 
@@ -39,10 +43,11 @@ Con cada aviso de señal puedes además **operar a mano** en Binance si quieres.
    Crea `config.json`, prueba las reglas, instala el bot como servicio (arranca solo al iniciar sesión y se reinicia si se cae) y te muestra los contratos programados.
 3. Energía (te pedirá tu contraseña de la Mac):
    ```bash
-   sudo pmset -c sleep 0                          # enchufada, no se duerme (la pantalla sí puede apagarse)
-   sudo pmset repeat wakeorpoweron MTWRF 04:10:00 # opcional: despertar de lunes a viernes a las 04:10
+   sudo pmset repeat wakeorpoweron MTWRF 03:50:00   # despertar de lunes a viernes a las 03:50
+   pmset -g sched                                    # comprobar que quedó programado
    ```
-   Con la tapa cerrada y sin monitor externo, una MacBook puede no quedarse despierta: déjala abierta.
+   macOS admite un solo horario de despertar repetido: este reemplaza cualquier otro que tuvieras.
+   Con la tapa cerrada y sin monitor externo, una MacBook no despierta del todo: déjala abierta.
 4. Prueba los avisos:
    ```bash
    python3 -m nlbot --probar-aviso

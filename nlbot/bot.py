@@ -105,7 +105,7 @@ class Bot:
         if self.estado["abiertas"] or self.estado["pendientes"]:
             return True
         for c in self.estado["contratos"].values():
-            if c["onboard_ms"] - 20 * MIN <= ahora <= c["onboard_ms"] + 15 * MIN:
+            if c["onboard_ms"] - (self.cfg.get("despierta_antes_min", 45) + 5) * MIN <= ahora <= c["onboard_ms"] + 15 * MIN:
                 return True
         return False
 
@@ -123,7 +123,8 @@ class Bot:
                 f"⏰ Lote a las {E.hora_lima(primero['onboard_ms'], '%H:%M')}",
                 f"Abren: {lista}. Al minuto 1 mido la prima.{extra}",
             )
-        if ahora >= primero["onboard_ms"] - previo:
+        despierta = self.cfg.get("despierta_antes_min", 45) * MIN
+        if ahora >= primero["onboard_ms"] - despierta:
             fin = ultimo["onboard_ms"] + (self.cfg["minutos_salida"] + 15) * MIN
             if ahora < fin:
                 self.despertador.mantener_hasta(fin, ahora)

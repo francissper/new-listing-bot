@@ -200,6 +200,15 @@ class TestLoteCompleto(unittest.TestCase):
         bot.tick()
         self.assertEqual(bot.estado["evaluados"]["BBBUSDT"]["decision"], "no evaluado")
 
+    def test_mac_despierta_45_min_antes(self):
+        t0 = ms("2026-12-21 09:30:00")  # lote 04:30 hora Perú; la Mac despierta 03:50
+        bot, reloj, av, reg = self.preparar(t0, [102.0] * 4000)
+        reloj.t = t0 - 40 * MIN
+        bot.tick()
+        self.assertTrue(hasattr(bot.despertador, "hasta"))
+        self.assertTrue(bot.hay_actividad(reloj.t))
+        self.assertGreater(bot.despertador.hasta, t0 + 60 * MIN)
+
     def test_estado_sobrevive_reinicio(self):
         t0 = ms("2026-12-21 09:30:00")
         precios = [102.0] * 55 + [101.2] * 300 + [100.2] * 4000

@@ -20,6 +20,7 @@
   "simbolos_excluidos": [],
   "separacion_lote_min": 180,
   "aviso_previo_min": 15,
+  "despierta_antes_min": 45,
   "refresco_min": 5,
   "espera_inactivo_s": 30,
 

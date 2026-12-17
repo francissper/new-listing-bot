@@ -47,7 +47,8 @@ echo
 echo "Ver lo que hace:   tail -f \"$DIR/logs/bot.log\""
 echo "Detenerlo:         bash \"$DIR/scripts/desinstalar_mac.sh\""
 echo
-echo "IMPORTANTE (energía): para que la Mac no se duerma enchufada, corre una vez:"
-echo "   sudo pmset -c sleep 0"
-echo "y deja la tapa abierta. Opcional, para que despierte sola de lunes a viernes a las 04:10:"
-echo "   sudo pmset repeat wakeorpoweron MTWRF 04:10:00"
+echo "IMPORTANTE (energía): para que la Mac despierte sola de lunes a viernes a las 03:50"
+echo "(los lotes abren ~04:30) y vuelva a dormirse cuando termina el lote, corre una vez:"
+echo "   sudo pmset repeat wakeorpoweron MTWRF 03:50:00"
+echo "Déjala enchufada, con la tapa abierta y con tu sesión iniciada."
+echo "Comprobar el horario:   pmset -g sched"
