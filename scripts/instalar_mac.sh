@@ -55,7 +55,8 @@ launchctl load "$PLIST"
 
 echo "Comprobando que el servicio arrancó..."
 sleep 8
-if [ -s logs/launchd.err ] || ! launchctl list | grep -q "com.newlistingbot"; then
+# el bot escribe su log normal en stderr: solo cuentan los errores de verdad
+if grep -qE "Traceback|Error|No module|Operation not permitted" logs/launchd.err || ! launchctl list | grep -q "com.newlistingbot"; then
   echo "ERROR: el servicio no arrancó bien. Últimas líneas de logs/launchd.err:"
   tail -5 logs/launchd.err
   exit 1
