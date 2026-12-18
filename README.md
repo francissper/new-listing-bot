@@ -35,7 +35,7 @@ Requisitos: enchufada, con la tapa abierta y con tu sesión iniciada (el bot cor
 
 ## Instalación (una vez)
 
-1. Descarga el repositorio (botón **Code → Download ZIP** en GitHub, o `git clone`) y déjalo en una carpeta fija, por ejemplo `~/new-listing-bot`.
+1. Descarga el repositorio (botón **Code → Download ZIP** en GitHub, o `git clone`) y déjalo en una carpeta fija, por ejemplo `~/new-listing-bot`. No uses Documentos, Escritorio, Descargas ni iCloud Drive: macOS no deja que el bot las lea cuando arranca solo.
 2. Abre **Terminal** en esa carpeta y corre:
    ```bash
    bash scripts/instalar_mac.sh

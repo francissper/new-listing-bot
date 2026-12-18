@@ -11,6 +11,17 @@ if [ -z "$PY" ]; then
 fi
 "$PY" -c 'import sys; assert sys.version_info >= (3, 9), "Necesitas Python 3.9 o más nuevo"'
 
+# macOS no deja que un servicio en segundo plano lea Documentos, Escritorio, Descargas
+# ni iCloud Drive: el bot se caería con "No module named nlbot".
+case "$DIR" in
+  "$HOME/Documents"*|"$HOME/Desktop"*|"$HOME/Downloads"*|"$HOME/Library/Mobile Documents"*)
+    echo "La carpeta del bot está en $DIR"
+    echo "macOS no deja que el bot lea esa carpeta cuando arranca solo."
+    echo "Muévela a tu carpeta personal y vuelve a instalar:"
+    echo "   mv \"$DIR\" ~/new-listing-bot && cd ~/new-listing-bot && bash scripts/instalar_mac.sh"
+    exit 1;;
+esac
+
 cd "$DIR"
 [ -f config.json ] || cp config.example.json config.json
 mkdir -p logs registro
@@ -28,6 +39,8 @@ cat > "$PLIST" <<EOF
   <key>ProgramArguments</key>
   <array><string>$PY</string><string>-m</string><string>nlbot</string></array>
   <key>WorkingDirectory</key><string>$DIR</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>PYTHONPATH</key><string>$DIR</string></dict>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
   <key>StandardOutPath</key><string>$DIR/logs/launchd.out</string>
@@ -37,7 +50,20 @@ cat > "$PLIST" <<EOF
 EOF
 
 launchctl unload "$PLIST" 2>/dev/null || true
+: > logs/launchd.err
 launchctl load "$PLIST"
+
+echo "Comprobando que el servicio arrancó..."
+sleep 8
+if [ -s logs/launchd.err ] || ! launchctl list | grep -q "com.newlistingbot"; then
+  echo "ERROR: el servicio no arrancó bien. Últimas líneas de logs/launchd.err:"
+  tail -5 logs/launchd.err
+  exit 1
+fi
+if ! launchctl list | awk '$3=="com.newlistingbot" && $1!="-" {ok=1} END {exit !ok}'; then
+  echo "ERROR: el servicio está instalado pero no está corriendo (launchctl list com.newlistingbot)."
+  exit 1
+fi
 
 echo
 echo "Listo: el bot está corriendo y arrancará solo cada vez que inicies sesión."
